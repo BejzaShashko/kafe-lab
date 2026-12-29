@@ -1,0 +1,9 @@
+{% load static %}{% if card.image %}
+  {% if card.photo_in_mockup %}
+    <span class="white-photo"><img src="{% static card.image %}" alt="{{ card.product.name }}"></span>
+  {% else %}
+    <img class="product-photo{% if card.kind == 'filters' %} filter-photo{% endif %}" src="{% static card.image %}" alt="{{ card.product.name }}">
+  {% endif %}
+{% else %}
+  <span class="no-photo">Нема фотографија</span>
+{% endif %}

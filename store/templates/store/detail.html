@@ -1,0 +1,44 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+  <nav class="crumbs" aria-label="Патека">
+    <a href="{% url 'catalogue' %}">Каталог</a> /
+    <a href="{% url 'catalogue' %}?type={{ card.kind }}">{{ card.type_label }}</a> /
+    {{ card.series|default:card.title }}
+  </nav>
+  <article class="detail">
+    <div class="photo-frame">
+      {% include "store/photo.html" %}
+      {% if card.brand %}<span class="series">{{ card.brand }} {{ card.series }}</span>{% endif %}
+    </div>
+    <div class="detail-body">
+      <p class="eyebrow">{{ card.brand|default:product.category.name }}</p>
+      <h1>{{ card.title }}</h1>
+      <div class="product-meta">
+        {% include "store/price.html" %}
+        {% if product.stock %}<span class="stock">На залиха</span>{% else %}<span class="sold-out">Нема на залиха</span>{% endif %}
+      </div>
+      {% if product.description %}
+        <p class="description">{{ product.description }}{% if card.kind == 'drippers' and card.series and card.series not in product.description %} За подготовка со методот {{ card.series }}.{% endif %}</p>
+      {% endif %}
+      <h2>Карактеристики</h2>
+      <dl>
+        {% for label, value in card.specs.items %}
+          <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+      <form class="buy-row" method="post" action="{% url 'cart_add' product.pk %}">
+        {% csrf_token %}
+        {% if product.stock %}
+          <div class="quantity" role="group" aria-label="Количина">
+            <button type="button" data-step="-1" aria-label="Намали количина" disabled>−</button>
+            <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" inputmode="numeric" aria-label="Број на парчиња">
+            <button type="button" data-step="1" aria-label="Зголеми количина" {% if product.stock == 1 %}disabled{% endif %}>+</button>
+          </div>
+        {% endif %}
+        <button type="submit" class="primary" aria-describedby="stock-note" {% if not product.stock %}disabled{% endif %}>Додај во кошничката</button>
+      </form>
+      <p class="stock-note" id="stock-note" role="status">{% if product.stock == 1 %}1 парче достапно на залиха.{% elif product.stock %}{{ product.stock }} парчиња достапни на залиха.{% else %}Производот моментално не е достапен.{% endif %}</p>
+    </div>
+  </article>
+{% endblock %}

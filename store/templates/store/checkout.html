@@ -1,0 +1,38 @@
+{% extends "store/base.html" %}
+{% load storefront %}
+{% block title %}Плаќање{% endblock %}
+{% block content %}
+  <nav class="crumbs"><a href="{% url 'cart' %}">Кошничка</a> / Плаќање</nav>
+  <header class="intro">
+    <h1>Плаќање</h1>
+    <p>Провери ги податоците за нарачката.</p>
+  </header>
+  {% include "store/steps.html" with step=2 %}
+  <form class="purchase-grid checkout" method="post" novalidate>
+    {% csrf_token %}
+    <section>
+      <h2>Податоци за достава</h2>
+      {% include "store/fields.html" %}
+      <h2>Начин на плаќање</h2>
+      <label class="card-option">
+        <input type="radio" name="method" value="card" checked>
+        <span>Платежна картичка<small>Преку надворешен платежен сервис</small></span>
+        <svg viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="2" width="26" height="18" rx="3"/><path d="M1 8h26M5 15h4"/></svg>
+      </label>
+    </section>
+    <div>
+      <section class="summary">
+        <h2>Преглед на нарачката</h2>
+        {% for line in lines %}
+          <p class="between">
+            <span>{{ line.card.line_title }}{% if line.quantity > 1 %} × {{ line.quantity }}{% endif %}</span>
+            <span>{{ line.amount|mkd }}</span>
+          </p>
+        {% endfor %}
+        <p class="between grand"><b>Вкупно</b><strong>{{ total|mkd }}</strong></p>
+        <button class="primary">Продолжи кон плаќање</button>
+      </section>
+      <p class="redirect-note">Ќе бидеш пренасочен кон симулиран платежен сервис.</p>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% load storefront %}
+<dialog id="offer" aria-labelledby="suggestion-title">
+  <form method="post" action="{% url 'offer' offer.pk %}">
+    {% csrf_token %}
+    <div class="between">
+      <h2 id="suggestion-title" tabindex="-1" autofocus>Препорака за тебе</h2>
+      <button class="dismiss" name="action" value="decline" aria-label="Затвори">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>
+      </button>
+    </div>
+    <p class="suggestion-intro">Комплетирај ја опремата за подготовка на кафе.</p>
+    <div class="suggestion-product">
+      <div class="photo-frame">{% include "store/photo.html" %}</div>
+      <div>
+        <span class="tag">Компатибилен производ</span>
+        <h3>{{ card.title }}</h3>
+        <p>{% if card.kind == 'filters' %}Големина {% endif %}{{ card.subtitle }}</p>
+        <strong>{{ card.product.sale_price|mkd }}</strong>
+      </div>
+    </div>
+    <div class="reason">
+      <h3><span class="tick" aria-hidden="true"></span> Зошто оваа препорака?</h3>
+      {% if card.kind == "filters" and base.kind == "drippers" and card.specs.Големина and base.series %}
+        Филтрите {{ card.specs.Големина }} одговараат на избраниот држач {{ base.series }} со големина {{ base.specs.Големина }}.
+      {% else %}
+        Овој производ одговара на „{{ base.title }}“ според правилото „{{ offer.rule.relationship_type }}“.
+      {% endif %}
+    </div>
+    <p class="between combined"><span>Со препораката вкупно:</span><strong>{{ combined|mkd }}</strong></p>
+    <button class="primary" name="action" value="accept">Додај во кошничката</button>
+    <button class="secondary" name="action" value="decline">Продолжи без {% if card.kind == 'filters' %}филтрите{% else %}препораката{% endif %}</button>
+  </form>
+</dialog>

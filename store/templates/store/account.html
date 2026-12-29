@@ -1,0 +1,7 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <nav class="crumbs" aria-label="Патека"><a href="{% url 'catalogue' %}">Каталог</a> / {% block title %}{% endblock %}</nav>
+  <section class="account">
+    {% block account %}{% endblock %}
+  </section>
+{% endblock %}

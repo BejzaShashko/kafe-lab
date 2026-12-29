@@ -1,0 +1,68 @@
+{% extends "store/base.html" %}
+{% block content %}
+  <nav class="crumbs" aria-label="Патека">
+    <a href="{% url 'catalogue' %}">Почетна</a> / Каталог
+  </nav>
+  <header class="intro">
+    <h1>Каталог</h1>
+    <p>Опрема за подготовка на кафе дома.</p>
+  </header>
+  <form class="catalogue-tools" method="get" role="search">
+    <div class="search-row">
+      <div class="search">
+        <button aria-label="Пребарај">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        </button>
+        <input type="search" name="q" value="{{ params.q }}" placeholder="Пребарај производи" aria-label="Пребарај производи" maxlength="160">
+      </div>
+      <details class="filter-menu">
+        <summary aria-label="Филтрирај производи" title="Филтрирај производи" {% if params.stock == '1' or params.discount == '1' %}class="applied"{% endif %}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+        </summary>
+        <div class="filter-options">
+          <label><input type="checkbox" name="stock" value="1" {% if params.stock == '1' %}checked{% endif %}> Само на залиха</label>
+          <label><input type="checkbox" name="discount" value="1" {% if params.discount == '1' %}checked{% endif %}> Со попуст</label>
+          <button class="primary" type="submit">Примени</button>
+          <a href="{% url 'catalogue' %}">Исчисти ги филтрите</a>
+        </div>
+      </details>
+    </div>
+    <div class="types" role="group" aria-label="Тип на производ">
+      <label><input type="radio" name="type" value="" {% if params.type not in types %}checked{% endif %}><span>Сите</span></label>
+      {% for key, label in types.items %}
+        <label><input type="radio" name="type" value="{{ key }}" {% if params.type == key %}checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="results-bar">
+      <span>{{ cards|length }} {% if cards|length == 1 %}производ{% else %}производи{% endif %}</span>
+      <label class="sort">
+        <select name="sort" aria-label="Подреди">
+          <option value="">Подреди</option>
+          {% for key, label in sorts.items %}
+            <option value="{{ key }}" {% if params.sort == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg>
+      </label>
+    </div>
+    <noscript><button class="primary">Примени</button></noscript>
+  </form>
+  <section class="products" aria-label="Производи">
+    {% for card in cards %}
+      <a class="product-card" href="{% url 'product_detail' card.product.pk %}">
+        <div class="photo-frame">{% include "store/photo.html" %}</div>
+        <h2>{{ card.title }}</h2>
+        <p>{{ card.subtitle }}</p>
+        <div class="product-meta">
+          {% include "store/price.html" with product=card.product %}
+          {% if card.product.stock %}<span class="stock">На залиха</span>{% else %}<span class="sold-out">Нема на залиха</span>{% endif %}
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty">
+        <h2>Нема производи за овој избор.</h2>
+        <a href="{% url 'catalogue' %}">Прикажи ги сите производи</a>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

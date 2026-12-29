@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="mk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}Каталог{% endblock %} · кафе лаб</title>
+  <link rel="preload" href="{% static 'store/fonts/InterVariable.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'store/style.css' %}">
+  <link rel="stylesheet" href="{% static 'store/purchase.css' %}">
+  <script src="{% static 'store/storefront.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Кон содржината</a>
+  <header class="site-header">
+    <div class="container bar">
+      <a class="brand" href="{% url 'catalogue' %}" aria-label="кафе лаб · Каталог">
+        <span>кафе <strong>лаб</strong></span>
+        <small>ОПРЕМА ЗА КАФЕ</small>
+      </a>
+      <nav aria-label="Корисничко мени">
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}">Профил</a>
+        {% else %}
+          <a href="{% url 'login' %}{% if request.resolver_match.url_name == 'product_detail' or request.resolver_match.url_name == 'catalogue' %}?next={{ request.get_full_path|urlencode:"" }}{% endif %}">Најава</a>
+        {% endif %}
+        <a class="cart-count" href="{% url 'cart' %}">Кошничка ({{ cart_count }})</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container">
+    {% for message in messages %}
+      <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container bar">
+      <a href="{% url 'catalogue' %}">кафе лаб</a>
+      <button type="button" data-help>Помош и контакт</button>
+    </div>
+  </footer>
+  <dialog id="help" aria-labelledby="help-title">
+    <form method="dialog">
+      <h2 id="help-title">Помош и контакт</h2>
+      <p>Во каталогот пребарај по назив или избери тип на производ. Отвори го производот за да ги провериш карактеристиките и залихата.</p>
+      <p>Ова е демонстрациска продавница. Користи измислени податоци. Плаќањето и доставата се симулирани.</p>
+      <button class="primary">Затвори</button>
+    </form>
+  </dialog>
+</body>
+</html>

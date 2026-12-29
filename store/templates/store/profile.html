@@ -1,0 +1,35 @@
+{% extends "store/account.html" %}
+{% block title %}Профил{% endblock %}
+{% block account %}
+  <header class="intro">
+    <h1>Мој профил</h1>
+    <p>{{ user.email }}</p>
+  </header>
+  {% if user.is_staff %}
+    <p class="staff-links"><a href="{% url 'admin:index' %}">Управување</a> · <a href="{% url 'reports' %}">Извештаи</a></p>
+  {% endif %}
+  {% if orders %}
+    <section class="history" id="orders">
+      <h2>Мои нарачки</h2>
+      {% for order in orders %}
+        <a href="{% url 'delivery' order.pk %}"><span>#{{ order.pk }} · {{ order.created_at|date:"d.m.Y" }}</span><span>{{ order.shipment.get_status_display }} →</span></a>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if saved %}
+    <section class="notice">
+      <h2>Зачувани производи</h2>
+      <p>Овие ставки се зачувани одделно поради ограничена залиха или различно потекло од препорака.</p>
+      <ul>{% for line in saved %}<li>{{ line.product.name }} × {{ line.quantity }}{% if line.recommendation_id %} · Од препорака{% endif %}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "store/fields.html" %}
+    <button class="primary">Зачувај промени</button>
+  </form>
+  <form class="auth-link" method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button>Одјави се</button>
+  </form>
+{% endblock %}

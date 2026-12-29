@@ -1,0 +1,22 @@
+{% extends "store/base.html" %}
+{% load storefront %}
+{% block title %}Симулирано плаќање{% endblock %}
+{% block content %}
+  <nav class="crumbs"><a href="{% url 'checkout' %}">Плаќање</a> / Платежен сервис</nav>
+  <section class="account">
+    <header class="intro">
+      <h1>Симулирано плаќање</h1>
+      <p>Ова е демонстрација. Нема вистинска наплата и не се внесуваат податоци од картичка.</p>
+    </header>
+    <form class="summary simulator" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="token" value="{{ token }}">
+      <h2>Платежна картичка</h2>
+      <p>Достава до {{ address }}</p>
+      <p class="between grand"><b>За плаќање</b><strong>{{ total|mkd }}</strong></p>
+      <button class="primary" name="action" value="approve">Потврди плаќање</button>
+      <button class="secondary" name="action" value="decline">Симулирај одбиено плаќање</button>
+      <button class="back" name="action" value="cancel">← Откажи и врати се во кошничката</button>
+    </form>
+  </section>
+{% endblock %}

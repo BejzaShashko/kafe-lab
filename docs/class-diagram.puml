@@ -1,0 +1,112 @@
+@startuml
+' Домашна задача 2, стр. 9, дел 6
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class "Корисник" as User {
+  - ID_Корисник: Integer
+  - Име: String
+  - Улога: String
+}
+class "Кошничка" as Cart {
+  - ID_Кошничка: Integer
+  - ID_Сесија: String
+  - Статус: String
+  + вкупно(): Decimal
+}
+class "СтавкаКошничка" as CartItem {
+  - Количина: Integer
+}
+class "Производ" as Product {
+  - ID_Производ: Integer
+  - Назив: String
+  - Цена: Decimal
+  - Попуст: Decimal
+  - Залиха: Integer
+  + продажнаЦена(): Decimal
+}
+class "Категорија" as Category {
+  - Назив: String
+}
+class "Препорака" as Recommendation {
+  - ID_Препорака: Integer
+  - Прифатена: Boolean
+}
+class "Компатибилност" as Compatibility
+class "Нарачка" as Order {
+  - ID_Нарачка: Integer
+  - Статус: String
+  - Вкупна_цена: Decimal
+  + пресметајВкупно(): Decimal
+}
+class "СтавкаНарачка" as OrderItem {
+  - Количина: Integer
+  - Единечна_цена: Decimal
+  + меѓузбир(): Decimal
+}
+class "Плаќање" as Payment {
+  - ID_Плаќање: Integer
+  - Износ: Decimal
+  - Статус: String
+  - Референца_провајдер: String [0..1]
+}
+class "Испорака" as Shipment {
+  - ID_Испорака: Integer
+  - Статус: String
+  - Број_на_обиди: Integer = 0
+  + ажурирајСтатус(статус: String): void
+  + евидентирајОбид(): void
+}
+
+class "АвтентикацискиСервис" as AuthService {
+  + најави(пошта: String, лозинка: String): Корисник
+  + поврзиКошничка(сесија: String, к: Корисник): Кошничка
+}
+class "КаталогСервис" as CatalogService {
+  + пребарај(критериум: String): List<Производ>
+}
+class "СервисЗаПрепораки" as RecommendationService {
+  + генерирај(п: Производ, к: Кошничка): List<Препорака>
+  + прифати(р: Препорака): void
+}
+class "СервисЗаНарачки" as OrderService {
+  + додај(к: Кошничка, п: Производ, количина: Integer): void
+  + креирајНарачка(к: Кошничка, корисник: Корисник): Нарачка
+  + резервирајЗалиха(н: Нарачка): Boolean
+}
+class "СервисЗаПлаќање" as PaymentService {
+  + обработиПлаќање(н: Нарачка, метод: String): Плаќање
+}
+class "СервисЗаДостава" as DeliveryService {
+  + креирајИспорака(н: Нарачка): Испорака
+  + известиКорисник(): void
+}
+
+User "0..1" -- "0..*" Cart
+User "1" -- "0..*" Order
+Cart "1" *-- "0..*" CartItem
+CartItem "0..*" -- "1" Product
+Category "1" -- "0..*" Product
+Cart "0..1" -- "0..1" Order
+Cart "1" -- "0..*" Recommendation
+Recommendation "0..1" -- "0..*" CartItem
+Recommendation "0..1" -- "0..*" OrderItem
+Compatibility "1" -- "0..*" Recommendation
+Product "1" -- "0..*" Compatibility : основен
+Product "1" -- "0..*" Compatibility : комплементарен
+Product "1" -- "0..*" OrderItem
+Order "1" *-- "1..*" OrderItem
+Order "1" -- "0..1" Payment
+Order "1" -- "0..1" Shipment
+
+AuthService ..> Cart
+AuthService ..> User
+CatalogService ..> Product
+RecommendationService ..> OrderService
+OrderService ..> Order
+OrderService ..> PaymentService
+OrderService ..> DeliveryService
+PaymentService ..> Payment
+DeliveryService ..> Shipment
+@enduml

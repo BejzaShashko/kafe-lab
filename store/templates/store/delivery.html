@@ -1,0 +1,42 @@
+{% extends "store/base.html" %}
+{% load storefront %}
+{% block title %}Нарачка #{{ order.pk }}{% endblock %}
+{% block content %}
+  <nav class="crumbs"><a href="{% url 'profile' %}#orders">Мои нарачки</a> / #{{ order.pk }}</nav>
+  <header class="intro"><h1>Следење на достава</h1><p>Нарачка #{{ order.pk }}</p></header>
+  <div class="purchase-grid delivery">
+    <section>
+      <div class="shipment">
+        {% if order.payment.status == 'successful' %}<p><span class="tick"></span> Плаќањето е успешно</p>{% endif %}
+        <h2>{% if shipment.status == "created" %}Се подготвува за испорака{% else %}{{ shipment.get_status_display }}{% endif %}</h2>
+        <span>Испорака #{{ shipment.pk }}</span>
+        {% if shipment.attempt_count %}<div>Неуспешни обиди · {{ shipment.attempt_count }} од 3</div>{% endif %}
+        {% if shipment.courier_service or shipment.tracking_number %}<div>{{ shipment.courier_service }} {{ shipment.tracking_number }}</div>{% endif %}
+      </div>
+      <h2>Статус на пратката</h2>
+      <ol class="timeline">
+        {% for status, title, description in steps %}
+          <li {% if forloop.counter0 == index %}aria-current="step"{% endif %}>
+            <span class="{% if forloop.counter0 <= index %}tick{% endif %}" aria-hidden="true"></span>
+            <strong>{{ title }}</strong><div>{{ description }}</div>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+    <section class="order-lines">
+      <h2>Податоци за нарачката</h2>
+      {% for line in lines %}
+        <div class="order-line">
+          <div class="photo-frame">{% include "store/photo.html" with card=line.card %}</div>
+          <div>{{ line.card.line_title }}<p>Количина: {{ line.quantity }}</p></div>
+          <strong>{{ line.subtotal|mkd }}</strong>
+        </div>
+      {% endfor %}
+      <div class="between grand"><b>Платено</b><strong>{{ order.total|mkd }}</strong></div>
+      <details class="address">
+        <summary>Податоци за достава</summary>
+        <p>{{ shipment.delivery_address }}</p><p>{{ shipment.phone }}</p>
+      </details>
+    </section>
+  </div>
+{% endblock %}

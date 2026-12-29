@@ -1,0 +1,15 @@
+{% extends "store/account.html" %}
+{% block title %}Регистрација{% endblock %}
+{% block account %}
+  <header class="intro">
+    <h1>Регистрација</h1>
+    <p>Создај профил за да ја зачуваш кошничката.</p>
+  </header>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "store/fields.html" %}
+    <button class="primary">Регистрирај се</button>
+  </form>
+  <p class="auth-link">Веќе имаш профил? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode:"" }}{% endif %}">Најави се</a></p>
+{% endblock %}

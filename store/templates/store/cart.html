@@ -1,0 +1,63 @@
+{% extends "store/base.html" %}
+{% load storefront %}
+{% block title %}Кошничка{% endblock %}
+{% block content %}
+  <nav class="crumbs"><a href="{% url 'catalogue' %}">Каталог</a>  /  Кошничка</nav>
+  <header class="intro">
+    <h1>Твојата кошничка</h1>
+    <p>{% if lines %}{{ cart_count }} {% if cart_count == 1 %}производ{% else %}производи{% endif %} во кошничката{% else %}Кошничката е празна.{% endif %}</p>
+  </header>
+  {% if lines %}
+    {% include "store/steps.html" with step=1 %}
+    <div class="purchase-grid">
+      <section class="basket" aria-label="Производи во кошничката">
+        {% for line in lines %}
+          <article class="basket-line">
+            <div class="photo-frame">{% include "store/photo.html" with card=line.card %}</div>
+            <div class="line-body">
+              <h2>{% if line.product.active %}<a href="{% url 'product_detail' line.product_id %}">{{ line.card.line_title }}</a>{% else %}{{ line.card.line_title }}{% endif %}</h2>
+              {% if not line.available %}
+                <p class="unavailable">Нема доволно залиха.</p>
+              {% elif line.recommendation_id %}
+                <span class="tag">Додадено од препорака</span>
+              {% else %}
+                <span class="line-stock">На залиха</span>
+              {% endif %}
+              <div class="between line-cost">
+                <span>{{ line.unit_price|mkd }} / парче</span>
+                <form method="post" action="{% url 'cart_remove' line.product_id %}">
+                  {% csrf_token %}<button>Отстрани</button>
+                </form>
+              </div>
+              <div class="between">
+                <form class="quantity" method="post" action="{% url 'cart_update' line.product_id %}">
+                  {% csrf_token %}
+                  <button name="quantity" value="{% if line.quantity > line.product.stock %}{{ line.product.stock }}{% else %}{{ line.quantity|add:'-1' }}{% endif %}" aria-label="Намали количина" {% if line.quantity <= 1 or not line.product.stock or not line.product.active %}disabled{% endif %}>−</button>
+                  <span>{{ line.quantity }}</span>
+                  <button name="quantity" value="{{ line.quantity|add:1 }}" aria-label="Зголеми количина" {% if line.quantity >= line.product.stock or not line.product.active %}disabled{% endif %}>+</button>
+                </form>
+                <strong>{{ line.amount|mkd }}</strong>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+      <aside class="summary">
+        <h2>Преглед на нарачката</h2>
+        <p class="between"><span>Меѓузбир ({{ cart_count }} {% if cart_count == 1 %}производ{% else %}производи{% endif %})</span><span>{{ subtotal|mkd }}</span></p>
+        <p class="between"><span>Попуст</span><span>{{ discount|mkd }}</span></p>
+        <p class="between grand"><b>Вкупно</b><strong>{{ total|mkd }}</strong></p>
+        {% if available %}
+          <a class="primary" href="{% url 'checkout' %}">Продолжи кон плаќање</a>
+        {% else %}
+          <p class="unavailable">Намали ја количината или отстрани ги недостапните производи.</p>
+        {% endif %}
+        {% if not user.is_authenticated %}
+          <p class="guest-note">За завршување на нарачката е потребна најава.<br>Кошничката ќе остане зачувана.</p>
+        {% endif %}
+      </aside>
+    </div>
+  {% endif %}
+  <a class="back" href="{% url 'catalogue' %}">← Продолжи со купување</a>
+  {% if offer %}{% include "store/offer.html" %}{% endif %}
+{% endblock %}

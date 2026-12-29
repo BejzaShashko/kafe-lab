@@ -1,0 +1,35 @@
+{% extends "store/base.html" %}
+{% load storefront %}
+{% block title %}Извештаи{% endblock %}
+{% block content %}
+  <nav class="crumbs"><a href="{% url 'admin:index' %}">Управување</a> / Извештаи</nav>
+  <header class="intro"><h1>Месечни извештаи</h1><p>Демонстрациски податоци за избраниот месец</p></header>
+  <form class="report-period">
+    <label>Месец <input type="month" name="month" value="{{ month }}" required></label>
+    <button class="primary">Прикажи</button>
+  </form>
+  <div class="metrics">
+    <section><h2>Учество на веб-продажбата</h2>
+      <b>{% if share != None %}{{ share|percent }}{% else %}—{% endif %}</b>
+      <p>{{ sales.web }} од {{ sales.count }} реализирани нарачки</p>
+    </section>
+    <section><h2>Просечно време на обработка</h2>
+      <b>{% if processed.duration != None %}{{ processed.duration }}{% else %}—{% endif %}</b>
+      <p>Обработени нарачки · {{ processed.count }}</p>
+    </section>
+    <section><h2>Просечна вредност на нарачка</h2>
+      <b>{% if sales.average != None %}{{ sales.average|mkd }}{% else %}—{% endif %}</b>
+      <p>Вкупна продажба · {{ sales.revenue|mkd }}</p>
+    </section>
+  </div>
+  <section class="rules">
+    <h2>Успешност на препораките</h2>
+    {% for rule in rules %}
+      <article>
+        <h3>{{ rule.rule__base_product__name }} → {{ rule.rule__complementary_product__name }}</h3>
+        <p>Прикажани · {{ rule.shown }} &nbsp; Прифатени · {{ rule.accepted }} ({{ rule.rate|percent }})</p>
+        <p>Со купување · {{ rule.purchases }} &nbsp; Дополнителна продажба · {{ rule.revenue|mkd }}</p>
+      </article>
+    {% empty %}<p>Нема прикажани препораки за овој месец.</p>{% endfor %}
+  </section>
+{% endblock %}

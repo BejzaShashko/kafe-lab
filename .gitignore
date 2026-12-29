@@ -1,0 +1,48 @@
+# Local environment and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.pgpass
+.pgpass.conf
+pgpass.conf
+credentials.json
+credentials.*.json
+secrets.json
+.secrets/
+
+# Python and Django output
+__pycache__/
+*.py[cod]
+*.sqlite3*
+*.log
+.coverage
+htmlcov/
+staticfiles/
+media/
+
+# Coursework originals, private records and courier files
+# private/ also contains this workstation's isolated local PostgreSQL cluster.
+*.pdf
+*.drawio
+*.docx
+*.pptx
+*.zip
+*.csv
+*.xlsx
+*.sql
+*.dump
+private/
+exports/
+imports/
+tmp/
+
+# Local editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

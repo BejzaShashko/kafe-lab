@@ -1,0 +1,7 @@
+{% load storefront %}
+<div class="price-group">
+  {% if product.discount %}
+    <span class="discount"><s>{{ product.price|mkd }}</s> <b>−{{ product.discount|percent }}</b></span>
+  {% endif %}
+  <strong class="price">{{ product.sale_price|mkd }}</strong>
+</div>
