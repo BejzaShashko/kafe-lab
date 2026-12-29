@@ -1,45 +1,66 @@
-# KAFE LAB implementation plan
+# Implementation plan
 
-## Phase 1 · Foundation
+The prototype is based on the requirements and logical model
+defined in the previous homework assignments.
 
-1. Check Homework 1–3 against the six Figma exports and two photos. Keep coursework and personal data outside the project.
-2. Transcribe the logical diagrams, acceptance scenarios and reporting requirements. Record unresolved mappings below.
-3. Establish project instructions, implementation and review skills, an isolated Django environment and PostgreSQL settings. Verify without creating business tables.
+## 1. Database and project setup
 
-## Phase 2 · Database and demonstration data
+- Set up the Django project and PostgreSQL database.
+- Implement the eleven entities from the ER diagram.
+- Define relationships and validation rules.
+- Add sample products and compatibility rules.
 
-The [Django mapping](database.md), migrations and `seed_demo` cover the persistence increment. The login receiver associates a guest cart with a customer.
+## 2. Product catalogue and authentication
 
-## Phase 3 · Customer storefront and authentication
+- Implement the catalogue and product details pages.
+- Allow customers to search, filter and sort products.
+- Display prices, product characteristics and availability.
+- Implement registration, login and customer profiles.
 
-Use the [mobile design](mockups/README.md) for the catalogue, details and shared account layout. The [storefront tests](../store/test_storefront.py) cover search, type and stock filters, prices, availability, customer registration, login, profile edits, logout and session cart preservation. The detail control previews adding an item without writing to a cart. The percentage calculation and login merge rules are documented in the [database mapping](database.md).
+## 3. Shopping cart and recommendations
 
-## Approved functional prototype
+- Allow customers to add and remove products and change quantities.
+- Calculate the total price and applicable discounts.
+- Preserve the shopping cart after login.
+- Recommend compatible products based on predefined rules.
+- Record displayed and accepted recommendations.
 
-| Increment | Scope | First evidence to obtain |
-| --- | --- | --- |
-| 1. Cart and recommendations | Edit quantities, show a rule-based offer and preserve accepted lines after login. | [Scenarios](user-stories.md) and screens 03–04. |
-| 2. Management | Manager access, product, category, inventory, price, discount and rule maintenance. | Permission checks, denied changes, stock and percentage boundaries. |
-| 3. Orders and payment | Require login, review delivery details and use the local simulator. | Retry, changed stock, duplicate success, one shipment on success and screen 05. |
-| 4. Delivery | Manual admin updates, tracking and retry. Courier CSV and notifications are outside the prototype. | Third failed attempt, terminal states and screen 06. |
-| 5. Reporting | Monthly staff metrics for all four [reports](reports.md). | Compare aggregates with the demonstration purchase. |
+For example, adding a red Hario V60 dripper of size 02
+triggers a recommendation for matching paper filters.
 
-See [README](../README.md) for local use and Render configuration. Publishing requires separate authorization.
+## 4. Orders and payment
 
-## Specification questions
+- Require authentication before checkout.
+- Collect delivery information.
+- Display the order summary.
+- Simulate successful and unsuccessful payments.
+- Create the order, payment and shipment after successful payment.
+- Update product stock.
 
-Page numbers refer to the combined Homework 1–3 PDF. Keep the [relational model](erd.mmd) unchanged while resolving these issues.
+## 5. Delivery
 
-| Area | Evidence and decision needed |
-| --- | --- |
-| Authentication (resolved) | Pages 5 and 9 give one Корисник with unique email, password hash and role. Phase 2 maps it to one Django user with no username. See [the mapping](database.md). |
-| Product presentation | Pages 2 and 8 group by method. Type filters derive from names and leave Pour-over intact. Product IDs select static images. The compatibility explanation uses the matched product details or the rule label. |
-| Examples and design | Screen 01 shows a white V60 at 1,850 MKD. Its photo comes from the mockup because no standalone file was supplied. Filter and white dripper stock are demo quantities. Phase 3 specifies Inter and a responsive interpretation of the mobile screens. |
-| Recommendation trigger | Following screen 03 and page 15, show one eligible rule after adding the base item. Lowest numerical priority wins, then lowest rule ID. Reject a stale acceptance with a message and leave the cart intact. |
-| Cart and availability | Preserve the [login merge policy](database.md#login-and-cart-preservation). Quantity edits retain the origin of the whole composite cart line. Removing and manually re-adding an item creates a new line without attribution. |
-| Delivery data | Store the recipient, street, four-digit postal code and city together in the existing order and shipment addresses. Store the phone on the shipment. |
-| Payments and reservations | The prototype brief supersedes the earlier pre-payment reservation step. Keep a checkout snapshot in the session. Only simulated approval creates the paid order, payment and shipment and deducts stock. |
-| Courier exchange | Pages 6 and 10 define states and retries. CSV headers, encoding, status codes and how to identify duplicate attempt events are unspecified. A repeated import must not trigger premature cancellation. |
-| Reports and history | Paid or completed orders count across all channels. Group orders by creation month and recommendations by display month. Processing ends when the shipment is prepared. Historical baselines and ranking charts remain outside the basic staff page. |
+- Allow customers to track their orders.
+- Allow administrators to update shipment statuses.
+- Record unsuccessful delivery attempts.
+- Cancel the shipment after three unsuccessful attempts.
 
-Homework 1 includes migration from an earlier Instagram shop. Page 6 requires eligibility checks, cleaning, validation, correction or rejection and a migration report. Real migration is outside this demonstration. No scraping of private messages. The external payment boundary is simulated as explicitly requested.
+## 6. Administration and reporting
+
+Use Django administration to manage products, categories,
+stock, discounts and compatibility rules.
+
+Provide monthly reports for the following indicators:
+
+- Share of online orders
+- Average order processing time
+- Average order value
+- Recommendation effectiveness
+
+## Prototype limitations
+
+The prototype uses simulated payments and manual shipment
+updates. Integration with external payment providers and
+courier services is outside its scope.
+
+Sample data is used instead of importing historical orders
+from Instagram.
